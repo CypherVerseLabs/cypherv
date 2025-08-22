@@ -11,7 +11,7 @@ function Cypherverse({ Component, pageProps }: AppProps) {
         <meta name="language" content="english" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta httpEquiv="content-type" content="text/html" />
-        <title>Cypherverse</title>
+        <title>Cypherverse| live the web3 experence</title>
         {/* SEO tags */}
         <meta name="author" content="https://github.com/CypherVerseLabs" />
         <meta
