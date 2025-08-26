@@ -58,7 +58,7 @@ app.use(cookieParser());
 
 // Routes
 app.use("/auth", nonceRouter);
-app.use("/api", emailAuthRouter);
+app.use("/auth", emailAuthRouter);
 
 // ===== Signature Verification (Wallet Login) =====
 interface VerifyRequest {

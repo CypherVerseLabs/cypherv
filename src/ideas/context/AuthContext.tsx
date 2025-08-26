@@ -22,7 +22,8 @@ interface AuthContextType {
   user: User | null;
   setUser: (user: User | null) => void;
   loading: boolean;
-  loginWithWallet: () => Promise<void>;
+  loginWithWallet: () => Promise<string>;
+
   logout: () => void;
   authFetch: (input: RequestInfo, init?: RequestInit) => Promise<Response>;
 }
@@ -117,65 +118,63 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res;
   };
 
-  const loginWithWallet = async () => {
-    try {
-      if (typeof window === "undefined" || !(window as any).ethereum) {
-        throw new Error("MetaMask is required. Please install it to continue.");
-      }
+  const loginWithWallet = async (): Promise<string> => {
+  if (typeof window === "undefined" || !(window as any).ethereum) {
+    throw new Error("MetaMask is required. Please install it to continue.");
+  }
 
-      const provider = new BrowserProvider(window.ethereum);
-      await provider.send("eth_requestAccounts", []);
-      const signer = await provider.getSigner();
-      const address = await signer.getAddress();
+  const provider = new BrowserProvider(window.ethereum);
+  await provider.send("eth_requestAccounts", []);
+  const signer = await provider.getSigner();
+  const address = await signer.getAddress();
 
-      const nonceRes = await fetch(`${API_URL}/auth/nonce`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ address }),
-      });
+  const nonceRes = await fetch(`${API_URL}/auth/nonce`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ address }),
+  });
 
-      if (!nonceRes.ok) {
-        const errorText = await nonceRes.text();
-        throw new Error(`Failed to get nonce: ${nonceRes.status} - ${errorText}`);
-      }
+  if (!nonceRes.ok) {
+    const errorText = await nonceRes.text();
+    throw new Error(`Failed to get nonce: ${nonceRes.status} - ${errorText}`);
+  }
 
-      const { nonce } = await nonceRes.json();
-      const signature = await signer.signMessage(
-        `Sign this message to log in: ${nonce}`
-      );
+  const { nonce } = await nonceRes.json();
+  const signature = await signer.signMessage(
+    `Sign this message to log in: ${nonce}`
+  );
 
-      const verifyRes = await fetch(`${API_URL}/auth/verify`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ address, signature }),
-        credentials: "include",
-      });
+  const verifyRes = await fetch(`${API_URL}/auth/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ address, signature }),
+    credentials: "include",
+  });
 
-      if (!verifyRes.ok) {
-        const errorText = await verifyRes.text();
-        throw new Error(`Verification failed: ${verifyRes.status} - ${errorText}`);
-      }
+  if (!verifyRes.ok) {
+    const errorText = await verifyRes.text();
+    throw new Error(`Verification failed: ${verifyRes.status} - ${errorText}`);
+  }
 
-      const { token } = await verifyRes.json();
-      if (!token) throw new Error("No token returned from server.");
+  const { token } = await verifyRes.json();
+  if (!token) throw new Error("No token returned from server.");
 
-      setJwt(token);
-      setWalletAddress(address);
+  setJwt(token);
+  setWalletAddress(address);
 
-      // Fetch user profile
-      const meRes = await fetch(`${API_URL}/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-        credentials: "include",
-      });
+  const meRes = await fetch(`${API_URL}/auth/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+    credentials: "include",
+  });
 
-      if (meRes.ok) {
-        const data = await meRes.json();
-        setUser(data.user);
-      }
-    } catch (err: any) {
-      alert(err.message || "Wallet login failed");
-    }
-  };
+  if (meRes.ok) {
+    const data = await meRes.json();
+    setUser(data.user);
+  }
+
+  return address; // ✅ Return the address
+};
+
 
   const logout = () => {
     setJwt(null);

@@ -4,7 +4,7 @@ import { verifyMessage } from "ethers";
 import jwt from "jsonwebtoken";
 
 const app = express();
-const PORT = 3000;
+const PORT = 3080;
 const JWT_SECRET = process.env.JWT_SECRET || "YOUR_SECRET_KEY";
 
 app.use(cors());

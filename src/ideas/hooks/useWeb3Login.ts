@@ -20,7 +20,7 @@ export function useWeb3Login() {
     const address = await signer.getAddress();
 
     // Request nonce from backend
-    const nonceRes = await fetch('http://localhost:3000/auth/nonce', {
+    const nonceRes = await fetch('http://localhost:3080/auth/nonce', {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ address }),
@@ -33,7 +33,7 @@ export function useWeb3Login() {
     const signature = await signer.signMessage(message);
 
     // Verify signature and get JWT
-    const verifyRes = await fetch('http://localhost:3000/auth/verify', {
+    const verifyRes = await fetch('http://localhost:3080/auth/verify', {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ address, signature }),

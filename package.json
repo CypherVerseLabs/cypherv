@@ -5,13 +5,13 @@
   "scripts": {
     "dev": "concurrently \"yarn server\" \"yarn frontend\"",
     "server": "nodemon --watch server --ext ts --exec node --loader ts-node/esm ./server/index.ts",
-    "frontend": "next dev -p 3000",
+    "frontend": "next dev -p 3080",
     "build": "yarn build:frontend && yarn build:server",
     "build:frontend": "next build",
     "build:server": "tsc --project ./server",
     "start": "concurrently \"yarn start:server\" \"yarn start:frontend\"",
     "start:server": "node ./server/dist/index.js",
-    "start:frontend": "next start -p 3000",
+    "start:frontend": "next start -p 3080",
     "lint": "yarn prettier && yarn eslint",
     "eslint": "eslint --fix 'src/**/*.{js,jsx,ts,tsx}'",
     "prettier": "prettier --list-different 'src/**/*.{js,jsx,ts,tsx,md}'"
@@ -23,6 +23,7 @@
     "bcrypt": "^6.0.0",
     "cyengine": "^1.0.2",
     "ethers": "^6.15.0",
+    "express-rate-limit": "^8.0.1",
     "jwt-decode": "^4.0.0",
     "next": "^12.1.6",
     "posthog-js": "^1.257.0",

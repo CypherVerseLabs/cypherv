@@ -25,7 +25,7 @@
   },
   "scripts": {
   "server": "nodemon --watch . --ext ts --exec node --loader ts-node/esm ./index.ts",
-  "frontend": "next dev -p 3000",
+  "frontend": "next dev -p 3080",
   "dev": "yarn server && yarn frontend"
 
   }

@@ -105,57 +105,61 @@ export function useApiDialogue(): DialogueFSM
     
 
     // ==== LOGIN FLOW ====
-    {
-      key: "login_email",
-      text: !validateEmail(loginEmail)
-        ? "Enter your email to login. (Please enter a valid email)"
-        : "Enter your email to login.",
-      input: {
-        value: loginEmail,
-        setValue: (val) => {
-  const normalized = val.trim().toLowerCase();
-  setLoginEmail(normalized);
-  if (!name && validateEmail(normalized)) {
-    setName(normalized.split("@")[0]);
-  }
-  setError(null);
-  return normalized;
-},
-        persist: true,
-      },
-      decisions: validateEmail(loginEmail)
-  ? [
-      { name: "Next", nextKey: "login_password" },
-      { name: "Cancel", nextKey: "menu" },
-    ]
-  : [{ name: "Cancel", nextKey: "menu" }],
-    },
+    // ==== LOGIN WITH EMAIL ====
 
-    {
-      key: "login_password",
-      text: `Enter your password.${error ? `\nError: ${error}` : ""}`,
-      input: {
-        value: loginPassword,
-        setValue: (val) => {
-  const trimmed = val.trim();
-  setLoginPassword(trimmed);
-  setError(null);
-  return trimmed;
-},
-        persist: true,
-        type: "password",
-      },
-      decisions: validatePassword(loginPassword)
-        ? [{ name: "Login", nextKey: "login_submit" },
-           { name: "Cancel", nextKey: "menu" },
-        ]
-        : [{ name: "Cancel", nextKey: "menu" }],
+{
+  key: "login_email",
+  text: !validateEmail(loginEmail)
+    ? "Enter your email to login. (Please enter a valid email)"
+    : "Enter your email to login.",
+  input: {
+    value: loginEmail,
+    setValue: (val) => {
+      const normalized = val.trim().toLowerCase();
+      setLoginEmail(normalized);
+      if (!name && validateEmail(normalized)) {
+        setName(normalized.split("@")[0]);
+      }
+      setError(null);
+      return normalized;
     },
+    persist: true,
+  },
+  decisions: validateEmail(loginEmail)
+    ? [
+        { name: "Next", nextKey: "login_password" },
+        { name: "Cancel", nextKey: "menu" },
+      ]
+    : [{ name: "Cancel", nextKey: "menu" }],
+},
 
-    {
+{
+  key: "login_password",
+  text: `Enter your password.${error ? `\nError: ${error}` : ""}`,
+  input: {
+    value: loginPassword,
+    setValue: (val) => {
+      const trimmed = val.trim();
+      setLoginPassword(trimmed);
+      setError(null);
+      return trimmed;
+    },
+    persist: true,
+    type: "password",
+  },
+  decisions: validatePassword(loginPassword)
+    ? [
+        { name: "Login", nextKey: "login_submit" },
+        { name: "Cancel", nextKey: "menu" },
+      ]
+    : [{ name: "Cancel", nextKey: "menu" }],
+},
+
+{
   key: "login_submit",
-  text: `Login successful! Welcome, ${name || loginEmail.split("@")[0]}.`,
-
+  text: error
+    ? `Login failed.\nError: ${error}`
+    : `Login successful! Welcome, ${name || loginEmail.split("@")[0]}.`,
   effect: async () => {
     setError(null);
     try {
@@ -171,71 +175,73 @@ export function useApiDialogue(): DialogueFSM
 
       if (!res.ok) {
         if (res.status === 401) throw new Error("Invalid email or password.");
-        throw new Error(data?.message || "Login failed.");
+        throw new Error(data?.error || "Login failed.");
       }
 
       if (!token) throw new Error("Invalid server response.");
 
       localStorage.setItem("jwt", token);
       setIsLoggedIn(true);
-      
     } catch (e: any) {
       setError(e.message || "Login failed");
       setIsLoggedIn(false);
     }
   },
-  decisions: [
-  { name: "Continue", nextKey: error ? "login_password" : "menu" },
-],
+  decisions: [{ name: "Continue", nextKey: error ? "login_password" : "menu" }],
+},
 
-}
+// ==== SIGNUP ====
 
-,
-
-    // ==== SIGNUP FLOW ====
-    {
+{
   key: "signup_email",
   text: `Enter your email to sign up.${error ? `\nError: ${error}` : ""}`,
   input: {
     value: signupEmail,
     setValue: (val) => {
-  const normalized = val.trim().toLowerCase();
-  setSignupEmail(normalized);
-  if (!name && validateEmail(normalized)) {
-    setName(normalized.split("@")[0]);
-  }
-  setError(null);
-  return normalized;
-},
+      const normalized = val.trim().toLowerCase();
+      setSignupEmail(normalized);
+      if (!name && validateEmail(normalized)) {
+        setName(normalized.split("@")[0]);
+      }
+      setError(null);
+      return normalized;
+    },
     persist: true,
   },
   decisions: validateEmail(signupEmail)
-    ? [{ name: "Next", nextKey: "signup_password" }]
-    : [],
+    ? [
+        { name: "Next", nextKey: "signup_password" },
+        { name: "Cancel", nextKey: "menu" },
+      ]
+    : [{ name: "Cancel", nextKey: "menu" }],
 },
 
-    {
-      key: "signup_password",
-      text: !validatePassword(signupPassword)
-        ? "Password must be at least 8 characters long and include uppercase, lowercase, number, and special character."
-        : `Choose a password.${error ? `\nServer error: ${error}` : ""}`,
-      input: {
-        value: signupPassword,
-        setValue: (val) => {
-          setSignupPassword(val);
-          setError(null);
-          return val;
-        },
-        persist: true,
-        type: "password",
-      },
-      decisions: validatePassword(signupPassword)
-        ? [{ name: "Create Account", nextKey: "signup_submit" }]
-        : [],
+{
+  key: "signup_password",
+  text: !validatePassword(signupPassword)
+    ? "Password must be at least 8 characters long and include uppercase, lowercase, number, and special character."
+    : `Choose a password.${error ? `\nError: ${error}` : ""}`,
+  input: {
+    value: signupPassword,
+    setValue: (val) => {
+      setSignupPassword(val);
+      setError(null);
+      return val;
     },
-    {
+    persist: true,
+    type: "password",
+  },
+  decisions: validatePassword(signupPassword)
+    ? [
+        { name: "Create Account", nextKey: "signup_submit" },
+        { name: "Cancel", nextKey: "menu" },
+      ]
+    : [{ name: "Cancel", nextKey: "menu" }],
+},
+
+{
   key: "signup_submit",
-  text: `Creating your account...${error ? `\nError: ${error}` : ""}`,
+  text: "Creating your account...",
   effect: async () => {
     setError(null);
     try {
@@ -248,7 +254,10 @@ export function useApiDialogue(): DialogueFSM
       const data = await res.json().catch(() => null);
 
       if (!res.ok) {
-        throw new Error(data?.message || "Signup failed");
+        if (res.status === 409) {
+          throw new Error("That email is already registered. Try logging in.");
+        }
+        throw new Error(data?.error || "Signup failed");
       }
 
       if (!data?.token) {
@@ -258,7 +267,6 @@ export function useApiDialogue(): DialogueFSM
 
       localStorage.setItem("jwt", data.token);
       setIsLoggedIn(true);
-      
     } catch (e: any) {
       setError(e.message || "Signup failed");
       setIsLoggedIn(false);
@@ -267,29 +275,29 @@ export function useApiDialogue(): DialogueFSM
   decisions: [{ name: "Continue", nextKey: error ? "signup_password" : "menu" }],
 },
 
+// ==== LOGIN WITH WALLET ====
 
 {
   key: "login_wallet",
   text: isLoggedIn
     ? "You're all good to go!"
     : `Connecting your wallet...${error ? `\nError: ${error}` : ""}`,
- effect: async () => {
-  setError(null);
-  try {
-    await loginWithWallet();
+  effect: async () => {
+    setError(null);
+    try {
+      const address = await loginWithWallet();
 
-    if (!walletAddress) {
-      throw new Error("Wallet address not found after login.");
+      if (!address) {
+        throw new Error("Wallet address not found after login.");
+      }
+
+      setName(`Wallet ${address.slice(0, 6)}...`);
+      setIsLoggedIn(true);
+    } catch (e: any) {
+      setError(e.message || "Wallet login failed.");
+      setIsLoggedIn(false);
     }
-
-    setName(`Wallet ${walletAddress.slice(0, 6)}...`);
-    setIsLoggedIn(true);
-  } catch (e: any) {
-    setError(e.message || "Wallet login failed.");
-    setIsLoggedIn(false);
-  }
-}
-,
+  },
   decisions: [{ name: "Continue", nextKey: "menu" }],
 },
 

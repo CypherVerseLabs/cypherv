@@ -40,7 +40,7 @@ env
 Copy code
 PORT=5000
 JWT_SECRET="mykey"
-Make sure the backend port (PORT) doesn’t conflict with the frontend’s default 3000.
+Make sure the backend port (PORT) doesn’t conflict with the frontend’s default 3080.
 
 🚀 Running the App (Dev Mode)
 From the project root:
@@ -52,7 +52,7 @@ This concurrently runs:
 
 Backend server (Express) at http://localhost:5000
 
-Frontend app (Next.js + 3D world) at http://localhost:3000
+Frontend app (Next.js + 3D world) at http://localhost:3080
 
 🛠️ Useful Scripts
 Command	Description
